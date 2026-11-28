@@ -1,1 +1,5 @@
-@Pitchly.Api_HostAddress = http://localhost:5251
+@Pitchly.Api_HostAddress = https://localhost:7106
+
+GET {{Pitchly.Api_HostAddress}}/health
+
+###
