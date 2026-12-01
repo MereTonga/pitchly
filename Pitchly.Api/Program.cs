@@ -9,8 +9,8 @@ builder.Services.AddControllers();
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' bulunamadı.");
 
-builder.Services.AddDbContext<PitchlyDbContext>(options =>
-    options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<PitchlyDbContext>(options => 
+    options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
