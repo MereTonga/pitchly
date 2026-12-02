@@ -626,6 +626,73 @@ namespace Pitchly.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pitchly.Api.Entities.Pitch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<TimeOnly>("CloseTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("close_time");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<decimal>("HourlyPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("hourly_price");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsIndoor")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_indoor");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<TimeOnly>("OpenTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("open_time");
+
+                    b.Property<int>("PlayersPerSide")
+                        .HasColumnType("integer")
+                        .HasColumnName("players_per_side");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pitches");
+
+                    b.HasIndex("FacilityId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pitches_facility_id_name");
+
+                    b.ToTable("pitches", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pitches_close_time_full_hour", "EXTRACT(MINUTE FROM close_time) = 0 AND EXTRACT(SECOND FROM close_time) = 0");
+
+                            t.HasCheckConstraint("ck_pitches_hourly_price", "hourly_price > 0");
+
+                            t.HasCheckConstraint("ck_pitches_open_close_differ", "open_time <> close_time");
+
+                            t.HasCheckConstraint("ck_pitches_open_time_full_hour", "EXTRACT(MINUTE FROM open_time) = 0 AND EXTRACT(SECOND FROM open_time) = 0");
+
+                            t.HasCheckConstraint("ck_pitches_players_per_side", "players_per_side BETWEEN 5 AND 11");
+                        });
+                });
+
             modelBuilder.Entity("facility_amenities", b =>
                 {
                     b.Property<int>("AmenityId")
@@ -723,6 +790,18 @@ namespace Pitchly.Api.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("Pitchly.Api.Entities.Pitch", b =>
+                {
+                    b.HasOne("Pitchly.Api.Entities.Facility", "Facility")
+                        .WithMany("Pitches")
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pitches_facilities_facility_id");
+
+                    b.Navigation("Facility");
+                });
+
             modelBuilder.Entity("facility_amenities", b =>
                 {
                     b.HasOne("Pitchly.Api.Entities.Amenity", null)
@@ -738,6 +817,11 @@ namespace Pitchly.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_facility_amenities_facilities_facility_id");
+                });
+
+            modelBuilder.Entity("Pitchly.Api.Entities.Facility", b =>
+                {
+                    b.Navigation("Pitches");
                 });
 #pragma warning restore 612, 618
         }

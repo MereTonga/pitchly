@@ -10,6 +10,7 @@ public class PitchlyDbContext(DbContextOptions<PitchlyDbContext> options) : Iden
     public DbSet<District> Districts => Set<District>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Facility> Facilities => Set<Facility>();
+    public DbSet<Pitch> Pitches => Set<Pitch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

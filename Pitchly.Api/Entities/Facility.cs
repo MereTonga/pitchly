@@ -23,4 +23,6 @@ public class Facility
     public District District { get; set; } = null!;
 
     public ICollection<Amenity> Amenities { get; set; } = [];
+
+    public ICollection<Pitch> Pitches { get; set; } = [];
 }
