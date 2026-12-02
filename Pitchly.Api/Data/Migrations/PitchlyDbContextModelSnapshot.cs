@@ -548,6 +548,103 @@ namespace Pitchly.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pitchly.Api.Entities.Facility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("address");
+
+                    b.Property<int>("BookingWindowDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_window_days");
+
+                    b.Property<int>("CancellationDeadlineHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancellation_deadline_hours");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("deposit_amount");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("DistrictId")
+                        .HasColumnType("integer")
+                        .HasColumnName("district_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_facilities");
+
+                    b.HasIndex("DistrictId")
+                        .HasDatabaseName("ix_facilities_district_id");
+
+                    b.HasIndex("OwnerId")
+                        .HasDatabaseName("ix_facilities_owner_id");
+
+                    b.ToTable("facilities", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_facilities_booking_window_days", "booking_window_days BETWEEN 1 AND 60");
+
+                            t.HasCheckConstraint("ck_facilities_cancellation_deadline_hours", "cancellation_deadline_hours BETWEEN 0 AND 168");
+
+                            t.HasCheckConstraint("ck_facilities_deposit_amount", "deposit_amount >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("facility_amenities", b =>
+                {
+                    b.Property<int>("AmenityId")
+                        .HasColumnType("integer")
+                        .HasColumnName("amenity_id");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.HasKey("AmenityId", "FacilityId")
+                        .HasName("pk_facility_amenities");
+
+                    b.HasIndex("FacilityId")
+                        .HasDatabaseName("ix_facility_amenities_facility_id");
+
+                    b.ToTable("facility_amenities", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -603,6 +700,44 @@ namespace Pitchly.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Pitchly.Api.Entities.Facility", b =>
+                {
+                    b.HasOne("Pitchly.Api.Entities.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_facilities_districts_district_id");
+
+                    b.HasOne("Pitchly.Api.Entities.ApplicationUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_facilities_users_owner_id");
+
+                    b.Navigation("District");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("facility_amenities", b =>
+                {
+                    b.HasOne("Pitchly.Api.Entities.Amenity", null)
+                        .WithMany()
+                        .HasForeignKey("AmenityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_facility_amenities_amenities_amenity_id");
+
+                    b.HasOne("Pitchly.Api.Entities.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_facility_amenities_facilities_facility_id");
                 });
 #pragma warning restore 612, 618
         }

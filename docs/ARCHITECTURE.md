@@ -40,15 +40,15 @@ Cevap aynı yolu tersinden izleyerek kullanıcıya döner.
 
 ```mermaid
 erDiagram
-  ASP_NET_USERS ||--o{ FACILITIES : "sahibidir"
+  USERS ||--o{ FACILITIES : "sahibidir"
   DISTRICTS ||--o{ FACILITIES : "icinde"
   FACILITIES ||--o{ FACILITY_AMENITIES : "sunar"
   AMENITIES ||--o{ FACILITY_AMENITIES : "bulunur"
   FACILITIES ||--o{ PITCHES : "barindirir"
   PITCHES ||--o{ RESERVATIONS : "kiralanir"
-  ASP_NET_USERS ||--o{ RESERVATIONS : "yapar"
+  USERS ||--o{ RESERVATIONS : "yapar"
   RESERVATIONS ||--o{ PAYMENTS : "odenir"
-  ASP_NET_USERS {
+  USERS {
     uuid id PK
     string full_name
     string email
@@ -115,7 +115,9 @@ erDiagram
 |---|---|---|
 | `districts` (ilçeler) | İstanbul'un 39 ilçesi (seed) | ✅ |
 | `amenities` (olanaklar) | Duş, otopark vb. (seed) | ✅ |
-| `asp_net_users` (kullanıcılar) | Hesaplar ve şifre hash'leri. ASP.NET Core Identity oluşturur; rol tabloları da onunla gelir. | ⏳ |
+| `users` (kullanıcılar) | Hesaplar ve şifre hash'leri. ASP.NET Core Identity oluşturur. | ⏳ |
+| `roles`, `user_roles` | Roller (Player, Owner, Admin) ve hangi kullanıcının hangi rolde olduğu (çoka-çok) | ⏳ |
+| `user_claims`, `role_claims`, `user_logins`, `user_tokens` | Identity'nin ek tabloları: izinler, dış giriş sağlayıcıları, geçici kodlar. MVP'de boş kalabilir. | ⏳ |
 | `facilities` (tesisler) | İşletme bilgisi, kapora ve iptal kuralları | ⏳ |
 | `facility_amenities` | Hangi tesiste hangi olanak var | ⏳ |
 | `pitches` (sahalar) | Saat ücreti, çalışma saatleri | ⏳ |
@@ -134,6 +136,7 @@ erDiagram
 - **Zaman:** Rezervasyon zamanları **UTC** olarak `timestamptz` tipinde saklanır; kullanıcıya İstanbul saatiyle gösterilir.
 - **Fiyat snapshot'ı:** Rezervasyon anındaki fiyat ve kapora, rezervasyona kopyalanır. Sonradan fiyat değişse bile geçmiş rezervasyonlar etkilenmez.
 - **Silme yerine pasifleştirme:** Tesis ve sahalar silinmez, `is_active = false` yapılır. Rezervasyonlar silinmez, durumları değişir.
+- **Identity tablo adları:** Identity tablo adlarını kendisi belirlediği için (`AspNetUsers` vb.) naming convention paketi bunları çevirmez. `PitchlyDbContext.OnModelCreating` içinde `base.OnModelCreating`'den **sonra** `ToTable(...)` ile `snake_case` adlar verilir.
 - **Para kayıtları:** `payments` tablosuna sadece ekleme yapılır, kayıtlar güncellenmez. İade de ayrı bir satırdır.
 
 ---
