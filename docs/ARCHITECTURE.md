@@ -115,11 +115,11 @@ erDiagram
 |---|---|---|
 | `districts` (ilçeler) | İstanbul'un 39 ilçesi (seed) | ✅ |
 | `amenities` (olanaklar) | Duş, otopark vb. (seed) | ✅ |
-| `users` (kullanıcılar) | Hesaplar ve şifre hash'leri. ASP.NET Core Identity oluşturur. | ⏳ |
-| `roles`, `user_roles` | Roller (Player, Owner, Admin) ve hangi kullanıcının hangi rolde olduğu (çoka-çok) | ⏳ |
-| `user_claims`, `role_claims`, `user_logins`, `user_tokens` | Identity'nin ek tabloları: izinler, dış giriş sağlayıcıları, geçici kodlar. MVP'de boş kalabilir. | ⏳ |
-| `facilities` (tesisler) | İşletme bilgisi, kapora ve iptal kuralları | ⏳ |
-| `facility_amenities` | Hangi tesiste hangi olanak var | ⏳ |
+| `users` (kullanıcılar) | Hesaplar ve şifre hash'leri. ASP.NET Core Identity oluşturur. | ✅ |
+| `roles`, `user_roles` | Roller (Player, Owner, Admin) ve hangi kullanıcının hangi rolde olduğu (çoka-çok) | ✅ |
+| `user_claims`, `role_claims`, `user_logins`, `user_tokens` | Identity'nin ek tabloları: izinler, dış giriş sağlayıcıları, geçici kodlar. MVP'de boş kalabilir. | ✅ |
+| `facilities` (tesisler) | İşletme bilgisi, kapora ve iptal kuralları | ✅ |
+| `facility_amenities` | Hangi tesiste hangi olanak var | ✅ |
 | `pitches` (sahalar) | Saat ücreti, çalışma saatleri | ⏳ |
 | `reservations` (rezervasyonlar) | Kim, hangi sahayı, ne zaman, hangi durumda kiraladı | ⏳ |
 | `payments` (ödemeler) | Para hareketleri: ödeme ve iade | ⏳ |
