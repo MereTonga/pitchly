@@ -2,6 +2,8 @@
 
 Bu belge Pitchly'nin genel mimarisini, veritabanı yapısını, kullanılan NuGet paketlerini ve klasör düzenini anlatır. Proje ilerledikçe güncellenir.
 
+Tablo ve alan bazında kararların ayrıntılı gerekçeleri için: [DATA_MODEL.md](DATA_MODEL.md)
+
 > **Durum işaretleri:** ✅ mevcut · ⏳ planlanan
 
 ---
