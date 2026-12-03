@@ -12,6 +12,7 @@ public class PitchlyDbContext(DbContextOptions<PitchlyDbContext> options) : Iden
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<Pitch> Pitches => Set<Pitch>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<Payment> Payment => Set<Payment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
