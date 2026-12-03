@@ -20,6 +20,7 @@ namespace Pitchly.Api.Data.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -693,6 +694,93 @@ namespace Pitchly.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pitchly.Api.Entities.Reservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("deposit_amount");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<DateTime?>("HoldExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hold_expires_at");
+
+                    b.Property<Guid>("PitchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pitch_id");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("total_price");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reservations");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_reservations_user_pending_hold")
+                        .HasFilter("status = 'PendingPayment'");
+
+                    b.HasIndex("PitchId", "StartsAt")
+                        .HasDatabaseName("ix_reservations_pitch_id_starts_at");
+
+                    b.HasIndex("UserId", "StartsAt")
+                        .HasDatabaseName("ix_reservations_user_id_starts_at");
+
+                    b.ToTable("reservations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reservations_cancelled_has_details", "status <> 'Cancelled' OR (cancelled_at IS NOT NULL AND cancelled_by IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_reservations_pending_has_hold", "status <> 'PendingPayment' OR hold_expires_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_reservations_prices", "total_price >= 0 AND deposit_amount >= 0 AND deposit_amount <= total_price");
+
+                            t.HasCheckConstraint("ck_reservations_time_range", "ends_at > starts_at");
+                        });
+                });
+
             modelBuilder.Entity("facility_amenities", b =>
                 {
                     b.Property<int>("AmenityId")
@@ -800,6 +888,27 @@ namespace Pitchly.Api.Data.Migrations
                         .HasConstraintName("fk_pitches_facilities_facility_id");
 
                     b.Navigation("Facility");
+                });
+
+            modelBuilder.Entity("Pitchly.Api.Entities.Reservation", b =>
+                {
+                    b.HasOne("Pitchly.Api.Entities.Pitch", "Pitch")
+                        .WithMany()
+                        .HasForeignKey("PitchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reservations_pitches_pitch_id");
+
+                    b.HasOne("Pitchly.Api.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reservations_users_user_id");
+
+                    b.Navigation("Pitch");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("facility_amenities", b =>

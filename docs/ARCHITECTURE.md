@@ -121,7 +121,7 @@ erDiagram
 | `facilities` (tesisler) | İşletme bilgisi, kapora ve iptal kuralları | ✅ |
 | `facility_amenities` | Hangi tesiste hangi olanak var | ✅ |
 | `pitches` (sahalar) | Saat ücreti, çalışma saatleri | ⏳ |
-| `reservations` (rezervasyonlar) | Kim, hangi sahayı, ne zaman, hangi durumda kiraladı | ⏳ |
+| `reservations` (rezervasyonlar) | Kim, hangi sahayı, ne zaman, hangi durumda kiraladı | ✅ |
 | `payments` (ödemeler) | Para hareketleri: ödeme ve iade | ⏳ |
 
 ### Sütun etiketleri
@@ -132,7 +132,9 @@ erDiagram
 ### Temel tasarım kararları
 
 - **ID tipleri:** İş verisinde (tesis, saha, rezervasyon, ödeme, kullanıcı) **Guid (UUIDv7)**; referans verisinde (ilçe, olanak) **int**.
-- **Çift rezervasyon koruması:** PostgreSQL **exclusion constraint**. Aynı sahada, iptal edilmemiş iki rezervasyonun zaman aralıkları kesişemez. Kural uygulama kodunda değil, veritabanında korunur.
+- **Çift rezervasyon koruması:** PostgreSQL **exclusion constraint** (`ex_reservations_no_overlap`). Aynı sahada, durumu `PendingPayment` veya `Confirmed` olan iki rezervasyonun zaman aralıkları kesişemez. Aralıklar `[)` (başlangıç dahil, bitiş hariç) olduğu için arka arkaya rezervasyonlar (20:00-21:00 ve 21:00-22:00) çakışmış sayılmaz. Asıl amaç, iki kullanıcının aynı slotu aynı anda almasını (race condition) veritabanı seviyesinde engellemek. `btree_gist` eklentisi gerektirir.
+  > ⚠️ **Elle eklenmiş SQL:** Bu kısıt EF Core Fluent API ile yazılamadığı için `AddReservations` migration'ında `migrationBuilder.Sql(...)` ile eklenmiştir ve EF Core snapshot'ında **yer almaz.** Bu migration silinip yeniden oluşturulursa SQL bloğu tekrar eklenmelidir.
+- **Aynı anda tek ödeme bekleyen rezervasyon:** `ux_reservations_user_pending_hold` kısmi unique index'i, bir kullanıcının aynı anda yalnızca bir `PendingPayment` rezervasyonu olmasını sağlar.
 - **Zaman:** Rezervasyon zamanları **UTC** olarak `timestamptz` tipinde saklanır; kullanıcıya İstanbul saatiyle gösterilir.
 - **Fiyat snapshot'ı:** Rezervasyon anındaki fiyat ve kapora, rezervasyona kopyalanır. Sonradan fiyat değişse bile geçmiş rezervasyonlar etkilenmez.
 - **Silme yerine pasifleştirme:** Tesis ve sahalar silinmez, `is_active = false` yapılır. Rezervasyonlar silinmez, durumları değişir.

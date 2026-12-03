@@ -11,10 +11,13 @@ public class PitchlyDbContext(DbContextOptions<PitchlyDbContext> options) : Iden
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<Pitch> Pitches => Set<Pitch>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.HasPostgresExtension("btree_gist");
 
         modelBuilder.Entity<ApplicationUser>().ToTable("users");
         modelBuilder.Entity<IdentityRole<Guid>>().ToTable("roles");
