@@ -122,7 +122,7 @@ erDiagram
 | `facility_amenities` | Hangi tesiste hangi olanak var | ✅ |
 | `pitches` (sahalar) | Saat ücreti, çalışma saatleri | ⏳ |
 | `reservations` (rezervasyonlar) | Kim, hangi sahayı, ne zaman, hangi durumda kiraladı | ✅ |
-| `payments` (ödemeler) | Para hareketleri: ödeme ve iade | ⏳ |
+| `payments` (ödemeler) | Para hareketleri: ödeme ve iade | ✅ |
 
 ### Sütun etiketleri
 
@@ -139,7 +139,9 @@ erDiagram
 - **Fiyat snapshot'ı:** Rezervasyon anındaki fiyat ve kapora, rezervasyona kopyalanır. Sonradan fiyat değişse bile geçmiş rezervasyonlar etkilenmez.
 - **Silme yerine pasifleştirme:** Tesis ve sahalar silinmez, `is_active = false` yapılır. Rezervasyonlar silinmez, durumları değişir.
 - **Identity tablo adları:** Identity tablo adlarını kendisi belirlediği için (`AspNetUsers` vb.) naming convention paketi bunları çevirmez. `PitchlyDbContext.OnModelCreating` içinde `base.OnModelCreating`'den **sonra** `ToTable(...)` ile `snake_case` adlar verilir.
-- **Para kayıtları:** `payments` tablosuna sadece ekleme yapılır, kayıtlar güncellenmez. İade de ayrı bir satırdır.
+- **Para kayıtları:** `payments` tablosunda tutar ve tür asla değişmez; durum yalnızca `Pending`'den bir kez `Succeeded` veya `Failed` olur. İade, ödemeyi değiştirmek yerine `Type = Refund` olan ayrı bir satırdır.
+- **Idempotency:** `(provider, provider_reference)` üzerindeki unique index, ödeme sağlayıcısından aynı bildirim (webhook) iki kez gelse bile aynı işlemin iki kez kaydedilmesini engeller. PostgreSQL'de unique index'ler `NULL` değerleri birbirine eşit saymaz; bu yüzden henüz referansı olmayan ödemeler birbirini engellemez.
+- **Enum'lar:** Veritabanında sayı yerine metin olarak (`HasConversion<string>()`) saklanır. SQL'de okunaklıdır ve enum'a değer eklendiğinde mevcut kayıtların anlamı kaymaz.
 
 ---
 

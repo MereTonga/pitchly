@@ -658,27 +658,29 @@ namespace Pitchly.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("reservation_id");
 
-                    b.Property<int>("Status")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("integer")
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
-                    b.Property<int>("Type")
+                    b.Property<string>("Type")
+                        .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("integer")
+                        .HasColumnType("character varying(20)")
                         .HasColumnName("type");
 
                     b.HasKey("Id")
-                        .HasName("pk_payment");
+                        .HasName("pk_payments");
 
                     b.HasIndex("ReservationId")
-                        .HasDatabaseName("ix_payment_reservation_id");
+                        .HasDatabaseName("ix_payments_reservation_id");
 
                     b.HasIndex("Provider", "ProviderReference")
                         .IsUnique()
-                        .HasDatabaseName("ix_payment_provider_provider_reference");
+                        .HasDatabaseName("ix_payments_provider_provider_reference");
 
-                    b.ToTable("payment", null, t =>
+                    b.ToTable("payments", null, t =>
                         {
                             t.HasCheckConstraint("ck_payments_amount", "amount > 0");
                         });
@@ -942,7 +944,7 @@ namespace Pitchly.Api.Data.Migrations
                         .HasForeignKey("ReservationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_payment_reservations_reservation_id");
+                        .HasConstraintName("fk_payments_reservations_reservation_id");
 
                     b.Navigation("Reservation");
                 });

@@ -9,8 +9,8 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
         builder.Property(p => p.Amount).HasPrecision(10, 2);
-        builder.Property(p => p.Type).HasMaxLength(20);
-        builder.Property(p => p.Status).HasMaxLength(20);
+        builder.Property(p => p.Type).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.Provider).HasMaxLength(30);
         builder.Property(p => p.ProviderReference).HasMaxLength(100);
         builder.HasOne(p => p.Reservation)
