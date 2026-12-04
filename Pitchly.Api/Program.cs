@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Pitchly.Api.Data;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services to the container.-
 
 builder.Services.AddControllers();
 var connectionString = builder.Configuration.GetConnectionString("Default")
@@ -22,6 +23,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
