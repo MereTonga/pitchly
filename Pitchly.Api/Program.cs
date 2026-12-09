@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Pitchly.Api.Auth;
 using Pitchly.Api.Data;
 using Pitchly.Api.Entities;
 using Scalar.AspNetCore;
@@ -34,7 +35,8 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<PitchlyDbContext>();
+    .AddEntityFrameworkStores<PitchlyDbContext>()
+    .AddErrorDescriber<TurkishIdentityErrorDescriber>();
 
 
 var app = builder.Build();

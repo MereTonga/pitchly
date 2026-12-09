@@ -44,11 +44,24 @@ public class AuthController(
         return StatusCode(StatusCodes.Status201Created);
     }
 
+    private static readonly Dictionary<string, string> IdentityErrorFields = new()
+    {
+        [nameof(IdentityErrorDescriber.DuplicateEmail)] = nameof(RegisterRequest.Email),
+        [nameof(IdentityErrorDescriber.InvalidEmail)] = nameof(RegisterRequest.Email),
+        [nameof(IdentityErrorDescriber.PasswordTooShort)] = nameof(RegisterRequest.Password)
+    };
+
     private ActionResult ToValidationProblem(IdentityResult result)
     {
         foreach (var error in result.Errors)
         {
-            ModelState.AddModelError(error.Code, error.Description);
+            if (error.Code == nameof(IdentityErrorDescriber.DuplicateUserName))
+            {
+                continue;
+            }
+
+            var field = IdentityErrorFields.GetValueOrDefault(error.Code, string.Empty);
+            ModelState.AddModelError(field, error.Description);
         }
 
         return ValidationProblem(ModelState);
