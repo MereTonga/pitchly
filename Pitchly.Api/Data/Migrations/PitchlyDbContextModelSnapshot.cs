@@ -53,6 +53,29 @@ namespace Pitchly.Api.Data.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("c51720e5-6a93-4e43-89ba-a1ac42ccff9a"),
+                            ConcurrencyStamp = "player-role-v1",
+                            Name = "Player",
+                            NormalizedName = "PLAYER"
+                        },
+                        new
+                        {
+                            Id = new Guid("a73a10d4-766b-460a-a22e-3fbd9cc14a08"),
+                            ConcurrencyStamp = "owner-role-v1",
+                            Name = "Owner",
+                            NormalizedName = "OWNER"
+                        },
+                        new
+                        {
+                            Id = new Guid("879128fb-800f-4bb5-afa9-72adda241f0d"),
+                            ConcurrencyStamp = "admin-role-v1",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
