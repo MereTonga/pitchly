@@ -38,6 +38,10 @@ builder.Services
     .AddEntityFrameworkStores<PitchlyDbContext>()
     .AddErrorDescriber<TurkishIdentityErrorDescriber>();
 
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 
